@@ -1,0 +1,123 @@
+:host {
+  display: block;
+}
+
+.account-page {
+  min-height: 70vh;
+  color: #26383a;
+}
+
+/* En-tête */
+
+.account-header h1 {
+  margin: 0.5rem 0;
+  color: #183c3f;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.account-header p {
+  margin: 0;
+  color: #718083;
+  font-size: 0.95rem;
+}
+
+.account-eyebrow {
+  color: #0f5e66;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+/* Navigation */
+
+.account-sidebar {
+  padding: 1.5rem 1rem;
+  background: #fff;
+  border: 1px solid #e7eded;
+  border-radius: 12px;
+}
+
+.sidebar-heading {
+  padding: 0 0.75rem 1rem;
+  color: #8a999b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.account-nav {
+  gap: 0.35rem;
+}
+
+.account-nav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 0.75rem;
+  color: #536568;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.account-nav .nav-link i {
+  font-size: 1.1rem;
+}
+
+.account-nav .nav-link:hover {
+  color: #0f5e66;
+  background: #f1f7f7;
+}
+
+.account-nav .nav-link.active {
+  color: #0f5e66;
+  background: #eaf3f3;
+  font-weight: 600;
+}
+
+/* Contenu */
+
+.account-content {
+  min-height: 400px;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid #e7eded;
+  border-radius: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 991.98px) {
+  .account-sidebar {
+    padding: 1rem;
+  }
+
+  .account-nav {
+    gap: 0.25rem;
+  }
+
+  .account-nav .nav-link {
+    padding: 0.75rem;
+  }
+
+  .account-content {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .account-page {
+    padding-top: 2rem !important;
+  }
+
+  .account-header h1 {
+    font-size: 1.65rem;
+  }
+
+  .account-content {
+    padding: 1.25rem;
+  }
+}

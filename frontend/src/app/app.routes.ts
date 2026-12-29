@@ -2,12 +2,8 @@ import { Routes, CanActivateFn, Router } from '@angular/router';
 import {inject} from '@angular/core';
 import {adminGuard} from './core/guards/admin.guard';
 import {AuthService} from './core/services/auth.service';
-
-const assistantGuard: CanActivateFn= () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-  return auth.isAdmin() ? router.createUrlTree(['/admin']) : true;
-};
+import {userGuard} from './core/guards/user.guard';
+import {assistantGuard} from './core/guards/assistant.guard';
 
 export const routes: Routes = [
   {
@@ -77,6 +73,35 @@ export const routes: Routes = [
         path: 'purchases',
         title: 'Administration - Commandes',
         loadComponent: () => import('./components/admin/purchase/purchase.component').then((m) => m.AdminPurchasesComponent)
+      },
+    ]
+  },
+  {
+    path: 'account',
+    canActivate: [userGuard],
+    title: 'Mon compte',
+    loadComponent: () => import('./components/profile/account.component').then((m) => m.AccountComponent),
+    children: [
+      {path: '', pathMatch: 'full', redirectTo: 'informations'},
+      {
+        path: 'informations',
+        title: 'Mes informations',
+        loadComponent: () => import('./components/profile/information/information.component').then((m) => m.InformationComponent)
+      },
+      {
+        path: 'purchases',
+        title: 'Mes commandes',
+        loadComponent: () => import('./components/profile/purchases/purchases.component').then(m => m.PurchasesComponent)
+      },
+      {
+        path: 'password',
+        title: 'Changer mon mot de passe',
+        loadComponent: () => import('./components/profile/password/password.component').then(m => m.PasswordComponent)
+      },
+      {
+        path: 'addresses',
+        title: 'Mes adresses',
+        loadComponent: () => import('./components/profile/addresses/addresses.component').then(m => m.AddressesComponent)
       },
     ]
   },

@@ -3,9 +3,11 @@ package com.habibah.springapp.service;
 import com.habibah.springapp.dto.profile.PasswordChangeRequest;
 import com.habibah.springapp.dto.profile.ProfileRequest;
 import com.habibah.springapp.dto.profile.ProfileResponse;
+import com.habibah.springapp.entity.Address;
 import com.habibah.springapp.entity.User;
 import com.habibah.springapp.exception.BusinessException;
 import com.habibah.springapp.exception.NotFoundException;
+import com.habibah.springapp.repository.AddressRepository;
 import com.habibah.springapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,8 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
  * Service métier chargé de la gestion du profil utilisateur.
  * <p>
  * Il permet à un utilisateur authentifié de consulter et de modifier
- * son nom complet. L'adresse e-mail est conservée et ne peut pas être
- * modifiée depuis cette fonctionnalité.
+ * son nom complet ainsi que de changer son mot de passe.
+ * L'adresse e-mail est conservée et ne peut pas être modifiée
+ * depuis cette fonctionnalité.
  * </p>
  */
 @RequiredArgsConstructor
@@ -26,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProfileService {
 
     private final UserRepository userRepository;
+    private final AddressRepository addressRepository;
     private final PasswordEncoder passwordEncoder;
 
     /**
@@ -43,12 +47,12 @@ public class ProfileService {
             final PasswordChangeRequest request,
             final String email
     ) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("Utilisateur introuvable"));
+        User user = findUser(email);
 
         if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
             throw new BusinessException("Le mot de passe actuel est incorrect.");
         }
+
         if (!request.newPassword().equals(request.confirmation())) {
             throw new BusinessException("Les nouveaux mots de passe ne correspondent pas.");
         }
@@ -78,7 +82,9 @@ public class ProfileService {
     ) {
         User user = findUser(email);
         user.setFullName(profileRequest.fullName());
+
         User updatedUser = userRepository.save(user);
+
         return toResponse(updatedUser);
     }
 
@@ -108,15 +114,26 @@ public class ProfileService {
 
     /**
      * Convertit une entité utilisateur en réponse DTO.
+     * <p>
+     * Le numéro de téléphone provient de l'adresse de livraison
+     * définie comme adresse par défaut. Il reste nul lorsqu'aucune
+     * adresse par défaut n'est enregistrée.
+     * </p>
      *
      * @param user utilisateur à convertir
      * @return réponse contenant les informations du profil
      */
     private ProfileResponse toResponse(final User user) {
+        String phone = addressRepository
+                .findByUserEmailAndDefaultAddressTrue(user.getEmail())
+                .map(Address::getPhone)
+                .orElse(null);
+
         return new ProfileResponse(
                 user.getId(),
                 user.getFullName(),
-                user.getEmail()
+                user.getEmail(),
+                phone
         );
     }
 }

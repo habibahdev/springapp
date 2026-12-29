@@ -36,6 +36,7 @@ class ProfileControllerTest {
 
     private static final String BASE_URL = "/api/users/me";
     private static final String EMAIL = "user@example.com";
+    private static final String PHONE = "1234567890";
 
     @Autowired
     private MockMvc mockMvc;
@@ -58,7 +59,8 @@ class ProfileControllerTest {
         ProfileResponse response = new ProfileResponse(
                 1L,
                 "John Doe",
-                EMAIL
+                EMAIL,
+                PHONE
         );
 
         when(profileService.getProfile(EMAIL)).thenReturn(response);
@@ -67,7 +69,8 @@ class ProfileControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.fullName").value("John Doe"))
-                .andExpect(jsonPath("$.email").value(EMAIL));
+                .andExpect(jsonPath("$.email").value(EMAIL))
+                .andExpect(jsonPath("$.phone").value(PHONE));
 
         verify(profileService).getProfile(EMAIL);
     }
@@ -80,7 +83,8 @@ class ProfileControllerTest {
         ProfileResponse response = new ProfileResponse(
                 1L,
                 "Jane Doe",
-                EMAIL
+                EMAIL,
+                PHONE
         );
 
         when(profileService.updateProfile(request, EMAIL)).thenReturn(response);
@@ -91,7 +95,8 @@ class ProfileControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.fullName").value("Jane Doe"))
-                .andExpect(jsonPath("$.email").value(EMAIL));
+                .andExpect(jsonPath("$.email").value(EMAIL))
+                .andExpect(jsonPath("$.phone").doesNotExist());
 
         verify(profileService).updateProfile(request, EMAIL);
     }

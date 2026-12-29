@@ -1,0 +1,385 @@
+<div class="addresses-section">
+
+  <header class="section-header">
+    <span class="section-eyebrow">GESTION DE VOS INFORMATIONS</span>
+    <h2>Mes adresses</h2>
+    <p>
+      Gérez vos adresses de livraison et choisissez votre adresse par défaut.
+    </p>
+  </header>
+
+  @if (success()) {
+    <div class="alert alert-success" role="alert">
+      <i class="bi bi-check-circle me-2"></i>
+      {{ success() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-circle me-2"></i>
+      {{ error() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p>Chargement de vos adresses...</p>
+    </div>
+  } @else {
+
+    <div class="addresses-toolbar">
+      <div class="addresses-summary">
+        <div>
+          <span class="summary-label">Adresses enregistrées</span>
+          <strong>{{ getAddressCount() }}</strong>
+        </div>
+
+        <i class="bi bi-geo-alt"></i>
+      </div>
+
+      <button
+        type="button"
+        class="add-address-button"
+        (click)="openCreateForm()"
+        [disabled]="showForm()"
+      >
+        <i class="bi bi-plus-lg"></i>
+        Ajouter une adresse
+      </button>
+    </div>
+
+    @if (showForm()) {
+      <section class="address-form-card">
+
+        <div class="form-heading">
+          <div>
+            <span class="section-eyebrow">
+              {{ editingAddressId() !== null ? 'MODIFICATION' : 'NOUVELLE ADRESSE' }}
+            </span>
+
+            <h3>
+              {{ editingAddressId() !== null ? 'Modifier une adresse' : 'Ajouter une adresse' }}
+            </h3>
+          </div>
+
+          <button
+            type="button"
+            class="close-form-button"
+            (click)="closeForm()"
+            aria-label="Fermer le formulaire"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <form #addressForm="ngForm" (ngSubmit)="saveAddress()">
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="label">Libellé *</label>
+              <input
+                id="label"
+                type="text"
+                class="form-control"
+                name="label"
+                [(ngModel)]="form.label"
+                maxlength="50"
+                placeholder="Ex : Maison, Travail..."
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="recipientName">Nom du destinataire *</label>
+              <input
+                id="recipientName"
+                type="text"
+                class="form-control"
+                name="recipientName"
+                [(ngModel)]="form.recipientName"
+                placeholder="Nom et prénom"
+                required
+              >
+            </div>
+
+            <div class="form-group full-width">
+              <label for="street">Adresse *</label>
+              <input
+                id="street"
+                type="text"
+                class="form-control"
+                name="street"
+                [(ngModel)]="form.street"
+                placeholder="Numéro et nom de rue"
+                required
+              >
+            </div>
+
+            <div class="form-group full-width">
+              <label for="additionalAddress">
+                Complément d'adresse
+              </label>
+              <input
+                id="additionalAddress"
+                type="text"
+                class="form-control"
+                name="additionalAddress"
+                [(ngModel)]="form.additionalAddress"
+                placeholder="Appartement, bâtiment, étage..."
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="postalCode">Code postal *</label>
+              <input
+                id="postalCode"
+                type="text"
+                class="form-control"
+                name="postalCode"
+                [(ngModel)]="form.postalCode"
+                maxlength="20"
+                placeholder="Ex : 76000"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="city">Ville *</label>
+              <input
+                id="city"
+                type="text"
+                class="form-control"
+                name="city"
+                [(ngModel)]="form.city"
+                maxlength="100"
+                placeholder="Ex : Rouen"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="country">Pays *</label>
+              <input
+                id="country"
+                type="text"
+                class="form-control"
+                name="country"
+                [(ngModel)]="form.country"
+                maxlength="100"
+                placeholder="Ex : France"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Téléphone *</label>
+              <input
+                id="phone"
+                type="tel"
+                class="form-control"
+                name="phone"
+                [(ngModel)]="form.phone"
+                maxlength="30"
+                placeholder="Ex : 06 12 34 56 78"
+                required
+              >
+            </div>
+
+          </div>
+
+          <div class="default-checkbox">
+            <input
+              id="defaultAddress"
+              type="checkbox"
+              name="defaultAddress"
+              [(ngModel)]="form.defaultAddress"
+            >
+
+            <label for="defaultAddress">
+              Définir cette adresse comme adresse par défaut
+            </label>
+          </div>
+
+          <div class="form-actions">
+
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeForm()"
+              [disabled]="submitting()"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="addressForm.invalid || submitting()"
+            >
+              @if (submitting()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Enregistrement...
+              } @else {
+                <i class="bi bi-check-lg me-2"></i>
+                {{ editingAddressId() !== null ? 'Enregistrer les modifications' : 'Ajouter l\'adresse' }}
+              }
+            </button>
+
+          </div>
+
+        </form>
+      </section>
+    }
+
+    @if (addresses().length === 0) {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          <i class="bi bi-geo-alt"></i>
+        </div>
+
+        <h3>Aucune adresse enregistrée</h3>
+
+        <p>
+          Vous n'avez pas encore enregistré d'adresse de livraison.
+          Ajoutez-en une pour faciliter vos prochaines commandes.
+        </p>
+
+        @if (!showForm()) {
+          <button
+            type="button"
+            class="add-address-button"
+            (click)="openCreateForm()"
+          >
+            <i class="bi bi-plus-lg"></i>
+            Ajouter ma première adresse
+          </button>
+        }
+
+      </div>
+
+    } @else {
+
+      <div class="addresses-list">
+
+        @for (address of addresses(); track address.id) {
+
+          <article class="address-card">
+
+            <div class="address-card-header">
+
+              <div class="address-title">
+                <div class="address-icon">
+                  <i class="bi bi-house-door"></i>
+                </div>
+
+                <div>
+                  <h3>{{ address.label }}</h3>
+
+                  @if (address.defaultAddress) {
+                    <span class="default-badge">
+                      <i class="bi bi-check-circle-fill"></i>
+                      Adresse par défaut
+                    </span>
+                  }
+                </div>
+              </div>
+
+              <span class="address-id">#{{ address.id }}</span>
+
+            </div>
+
+            <div class="address-information">
+
+              <div class="information-row">
+                <i class="bi bi-person"></i>
+                <span>{{ address.recipientName }}</span>
+              </div>
+
+              <div class="information-row">
+                <i class="bi bi-geo-alt"></i>
+
+                <span>
+                  {{ address.street }}
+
+                  @if (address.additionalAddress) {
+                    <br>
+                    {{ address.additionalAddress }}
+                  }
+
+                  <br>
+                  {{ address.postalCode }} {{ address.city }}
+                  <br>
+                  {{ address.country }}
+                </span>
+              </div>
+
+              <div class="information-row">
+                <i class="bi bi-telephone"></i>
+                <span>{{ address.phone }}</span>
+              </div>
+
+            </div>
+
+            <div class="address-actions">
+
+              @if (!address.defaultAddress) {
+                <button
+                  type="button"
+                  class="default-button"
+                  (click)="setDefaultAddress(address)"
+                >
+                  <i class="bi bi-star"></i>
+                  Définir par défaut
+                </button>
+              } @else {
+                <span class="default-indicator">
+                  <i class="bi bi-star-fill"></i>
+                  Adresse principale
+                </span>
+              }
+
+              <div class="secondary-actions">
+
+                <button
+                  type="button"
+                  class="edit-button"
+                  (click)="openEditForm(address)"
+                  [disabled]="showForm()"
+                  [attr.aria-label]="'Modifier l\'adresse ' + address.label"
+                >
+                  <i class="bi bi-pencil"></i>
+                  Modifier
+                </button>
+
+                <button
+                  type="button"
+                  class="delete-button"
+                  (click)="deleteAddress(address)"
+                  [attr.aria-label]="'Supprimer l\'adresse ' + address.label"
+                >
+                  <i class="bi bi-trash"></i>
+                  Supprimer
+                </button>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  }
+
+</div>

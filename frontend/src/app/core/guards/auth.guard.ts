@@ -18,6 +18,13 @@ export const adminGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  return auth.isLoggedIn()
-    ? true : router.createUrlTree(['/login'], {queryParams: {returnUrl: state.url}});
+  if (auth.isLoggedIn()) {
+    return true;
+  }
+
+  return router.createUrlTree(['/login'], {
+    queryParams: {
+      returnUrl: state.url
+    }
+  });
 }
