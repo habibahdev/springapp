@@ -7,8 +7,7 @@ import com.habibah.springapp.repository.CategoryRepository;
 import com.habibah.springapp.repository.ProductRepository;
 import com.habibah.springapp.repository.PurchaseRepository;
 import com.habibah.springapp.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -28,9 +27,9 @@ import java.util.Map;
  * <p>Les données sont créées de manière idempotente afin d'éviter
  * les doublons lors des redémarrages de l'application</p>
  */
+@Slf4j
 @Component
 public class ProductInitializer implements ApplicationRunner {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ProductInitializer.class);
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
@@ -43,7 +42,7 @@ public class ProductInitializer implements ApplicationRunner {
     @Value("${APP_DEMO_CLIENT_EMAIL:client@springapp.test}")
     private String clientEmail;
 
-    @Value("${APP_DEMO_CLIENT_PASSWORD:client123}")
+    @Value("${APP_DEMO_CLIENT_PASSWORD:clienttest}")
     private String clientPassword;
 
     public ProductInitializer(
@@ -67,7 +66,7 @@ public class ProductInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (!enabled) {
-            LOGGER.info("L'initialisation des données de démo est désactivée");
+            log.info("L'initialisation des données de démo est désactivée");
             return;
         }
         Map<String, Category> categories = initializeCategories();
@@ -76,7 +75,7 @@ public class ProductInitializer implements ApplicationRunner {
         if (client != null) {
             initializePurchases(client, products);
         }
-        LOGGER.info("Initialisation des données de démo terminée");
+        log.info("Initialisation des données de démo terminée");
     }
 
     /**
@@ -101,7 +100,7 @@ public class ProductInitializer implements ApplicationRunner {
                         .build();
                 Category savedCategory = categoryRepository.save(category);
                 categories.put(savedCategory.getName(), savedCategory);
-                LOGGER.info("Catégorie créée : {}", name);
+                log.info("Catégorie créée : {}", name);
             }
         }
         return categories;
@@ -262,7 +261,7 @@ public class ProductInitializer implements ApplicationRunner {
             if (!products.containsKey(product.getName())) {
                 Product savedProduct = productRepository.save(product);
                 products.put(savedProduct.getName(), savedProduct);
-                LOGGER.info("Produit créé : {}", savedProduct.getName());
+                log.info("Produit créé : {}", savedProduct.getName());
             }
         }
         return products;
@@ -274,7 +273,7 @@ public class ProductInitializer implements ApplicationRunner {
      */
     private User initializeCustomer() {
         if (clientEmail.isBlank() || clientPassword.isBlank()) {
-            LOGGER.warn("Création du client de démo ignorée : identifiants non configurés");
+            log.warn("Création du client de démo ignorée : identifiants non configurés");
             return null;
         }
         if (userRepository.existsByEmail(clientEmail)) {
@@ -283,7 +282,7 @@ public class ProductInitializer implements ApplicationRunner {
                 throw new IllegalStateException("L'adresse du client de démo appartient à un utilisateur qui n'a" +
                         "pas le rôle USER");
             }
-            LOGGER.info("Le compte client de démo existe déjà");
+            log.info("Le compte client de démo existe déjà");
             return client;
         }
 
@@ -294,7 +293,7 @@ public class ProductInitializer implements ApplicationRunner {
                 .role(Role.USER)
                 .build();
         User savedClient = userRepository.save(client);
-        LOGGER.info("Compte client de démo créé : {}", clientEmail);
+        log.info("Compte client de démo créé : {}", clientEmail);
         return savedClient;
     }
 
@@ -308,7 +307,7 @@ public class ProductInitializer implements ApplicationRunner {
     private void initializePurchases(User client, Map<String, Product> products) {
         List<Purchase> existingPurchases = purchaseRepository.findByUserEmailOrderByCreatedAtDesc(client.getEmail());
         if (!existingPurchases.isEmpty()) {
-            LOGGER.info("Les commandes du client de démo existent déjà");
+            log.info("Les commandes du client de démo existent déjà");
             return;
         }
         Purchase firstPurchase = createPurchase(
@@ -328,7 +327,7 @@ public class ProductInitializer implements ApplicationRunner {
                 Map.of("Samsung Galaxy S24", 1, "Écouteurs Bluetooth", 2)
         );
         purchaseRepository.saveAll(List.of(firstPurchase, secondPurchase));
-        LOGGER.info("Deux commandes de démo ont été créées");
+        log.info("Deux commandes de démo ont été créées");
     }
 
     /**

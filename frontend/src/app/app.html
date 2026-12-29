@@ -29,17 +29,33 @@
     >
 
       <ul class="navbar-links">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            Catalogue
+          </a>
+        </li>
 
-        @if (!auth.isAdmin()) {
+        @if (auth.isLoggedIn() && !auth.isAdmin()) {
           <li>
-            <a
-              routerLink="/"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: true }"
-            >
-              Catalogue
+            <a routerLink="/purchases" routerLinkActive="active">
+              Mes commandes
+            </a>
+          </li>Sécu
+        }
+
+        @if (auth.isAdmin()) {
+          <li>
+            <a routerLink="/admin" routerLinkActive="active">
+              Administration
             </a>
           </li>
+        }
+
+        @if (!auth.isAdmin()) {
           <li>
             <a
               routerLink="/assistant"
@@ -48,22 +64,6 @@
               title="Assistant IA"
             >
               <i class="bi bi-robot"></i>
-            </a>
-          </li>
-        }
-
-        @if (auth.isLoggedIn() && !auth.isAdmin()) {
-          <li>
-            <a routerLink="/purchases" routerLinkActive="active">
-              Mes commandes
-            </a>
-          </li>
-        }
-
-        @if (auth.isAdmin()) {
-          <li>
-            <a routerLink="/admin" routerLinkActive="active">
-              Administration
             </a>
           </li>
         }
@@ -90,13 +90,12 @@
         }
 
         @if (auth.isLoggedIn()) {
-          <li>
-            <span class="user-name">
-              <i class="bi bi-person-circle"></i>
-              {{ auth.fullName() }}
-            </span>
-          </li>
-
+          @if (auth.isLoggedIn() && !auth.isAdmin()) {
+            <a routerLink="/account" class="nav-link">
+              <i class="bi bi-person-circle me-1"></i>
+              Mon compte
+            </a>
+          }
           <li>
             <button
               type="button"

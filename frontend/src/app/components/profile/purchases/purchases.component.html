@@ -1,0 +1,151 @@
+<div class="orders-section">
+
+  <header class="section-header">
+    <span class="section-eyebrow">SUIVI DE VOS ACHATS</span>
+    <h2>Mes commandes</h2>
+    <p>Retrouvez l'historique et les détails de vos achats.</p>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p>Chargement de vos commandes...</p>
+    </div>
+  } @else if (error()) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-circle me-2"></i>
+      {{ error() }}
+    </div>
+  } @else if (purchases().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">
+        <i class="bi bi-bag"></i>
+      </div>
+
+      <h3>Aucune commande pour le moment</h3>
+
+      <p>
+        Vous n'avez pas encore passé de commande.
+        Vos futurs achats apparaîtront ici.
+      </p>
+    </div>
+  } @else {
+
+    <div class="orders-summary mb-4">
+      <div>
+        <span class="summary-label">Commandes effectuées</span>
+        <strong>{{ purchases().length }}</strong>
+      </div>
+
+      <i class="bi bi-bag-check"></i>
+    </div>
+
+    <div class="orders-list">
+      @for (purchase of purchases(); track purchase.id) {
+        <article class="order-card">
+
+          <div class="order-main">
+            <div class="order-reference">
+              <span class="order-label">Commande</span>
+              <strong>#{{ purchase.id }}</strong>
+            </div>
+
+            <div class="order-date">
+              <span class="order-label">Date</span>
+              <strong>{{ purchase.createdAt | date:'dd/MM/yyyy' }}</strong>
+            </div>
+
+            <div class="order-total">
+              <span class="order-label">Montant</span>
+              <strong>{{ purchase.total | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}</strong>
+            </div>
+
+            <div class="order-status">
+              <span
+                class="status-badge"
+                [class]="getStatusClass(purchase.status)"
+              >
+                {{ getStatusLabel(purchase.status) }}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              class="details-button"
+              (click)="toggleDetails(purchase.id)"
+              [attr.aria-expanded]="isExpanded(purchase.id)"
+              [attr.aria-label]="'Voir les détails de la commande ' + purchase.id"
+            >
+              <i
+                class="bi"
+                [class.bi-chevron-down]="!isExpanded(purchase.id)"
+                [class.bi-chevron-up]="isExpanded(purchase.id)"
+              ></i>
+            </button>
+          </div>
+
+          @if (isExpanded(purchase.id)) {
+            <div class="order-details">
+
+              <div class="details-heading">
+                <h3>Articles commandés</h3>
+                <span>{{ purchase.items.length }} article(s)</span>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table order-items-table">
+                  <thead>
+                  <tr>
+                    <th>Produit</th>
+                    <th>Quantité</th>
+                    <th>Prix unitaire</th>
+                    <th>Sous-total</th>
+                  </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (item of purchase.items; track item.productId) {
+                      <tr>
+                        <td>{{ item.productName }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>
+                          {{ item.unitPrice | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+                        </td>
+                        <td>
+                          {{
+                            item.unitPrice * item.quantity
+                              | currency:'EUR':'symbol':'1.2-2':'fr-FR'
+                          }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="shipping-information">
+                <i class="bi bi-geo-alt"></i>
+
+                <div>
+                  <span class="order-label">Adresse de livraison</span>
+                  <p>{{ purchase.shippingAddress }}</p>
+                </div>
+              </div>
+
+              <div class="details-total">
+                <span>Total de la commande</span>
+                <strong>
+                  {{ purchase.total | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+                </strong>
+              </div>
+
+            </div>
+          }
+
+        </article>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,82 @@
+<div class="account-page container py-5">
+
+  <!-- En-tête -->
+  <header class="account-header mb-4">
+    <span class="account-eyebrow">ESPACE PERSONNEL</span>
+
+    <h1>Mon compte</h1>
+
+    <p>
+      Gérez vos informations personnelles, vos adresses
+      et vos commandes.
+    </p>
+  </header>
+
+  <div class="row g-4">
+
+    <!-- Navigation verticale -->
+    <aside class="col-12 col-lg-3">
+
+      <nav class="account-sidebar">
+
+        <div class="sidebar-heading">
+          Mon espace
+        </div>
+
+        <div class="nav flex-column account-nav">
+
+          <a
+            routerLink="informations"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{exact: true}"
+            class="nav-link"
+          >
+            <i class="bi bi-person"></i>
+            <span>Mes informations</span>
+          </a>
+
+          <a
+            routerLink="addresses"
+            routerLinkActive="active"
+            class="nav-link"
+          >
+            <i class="bi bi-geo-alt"></i>
+            <span>Mes adresses</span>
+          </a>
+
+          <a
+            routerLink="purchases"
+            routerLinkActive="active"
+            class="nav-link"
+          >
+            <i class="bi bi-bag"></i>
+            <span>Mes commandes</span>
+          </a>
+
+          <a
+            routerLink="password"
+            routerLinkActive="active"
+            class="nav-link"
+          >
+            <i class="bi bi-shield-lock"></i>
+            <span>Changer mon mot de passe</span>
+          </a>
+
+        </div>
+
+      </nav>
+
+    </aside>
+
+    <!-- Contenu de la rubrique sélectionnée -->
+    <main class="col-12 col-lg-9">
+
+      <section class="account-content">
+        <router-outlet></router-outlet>
+      </section>
+
+    </main>
+
+  </div>
+
+</div>

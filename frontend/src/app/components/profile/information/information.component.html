@@ -1,0 +1,125 @@
+<div class="information-section">
+
+  <div class="section-heading mb-4">
+    <div>
+      <h2>Mes informations</h2>
+      <p>
+        Consultez et modifiez les informations associées à votre compte.
+      </p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-secondary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  } @else {
+
+    @if (success()) {
+      <div class="alert alert-success" role="status">
+        {{ success() }}
+      </div>
+    }
+
+    @if (error()) {
+      <div class="alert alert-danger" role="alert">
+        {{ error() }}
+      </div>
+    }
+
+    <form
+      [formGroup]="informationForm"
+      (ngSubmit)="updateInformation()"
+    >
+
+      <div class="mb-4">
+        <label for="fullName" class="form-label">
+          Nom complet
+        </label>
+
+        <input
+          id="fullName"
+          type="text"
+          class="form-control"
+          formControlName="fullName"
+          autocomplete="name"
+          [class.is-invalid]="informationForm.controls.fullName.touched
+            && informationForm.controls.fullName.invalid"
+        >
+
+        @if (informationForm.controls.fullName.touched
+        && informationForm.controls.fullName.hasError('required')) {
+          <div class="invalid-feedback">
+            Le nom complet est obligatoire.
+          </div>
+        }
+
+        @if (informationForm.controls.fullName.touched
+        && informationForm.controls.fullName.hasError('maxlength')) {
+          <div class="invalid-feedback">
+            Le nom complet ne peut pas dépasser 255 caractères.
+          </div>
+        }
+      </div>
+
+      <div class="mb-4">
+        <label for="email" class="form-label">
+          Adresse e-mail
+        </label>
+
+        <input
+          id="email"
+          type="email"
+          class="form-control"
+          [value]="email()"
+          readonly
+          aria-describedby="emailHelp"
+        >
+
+        <div id="emailHelp" class="form-text">
+          Votre adresse e-mail ne peut pas être modifiée.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="phone">Téléphone</label>
+
+        @if (phone()) {
+          <input
+            id="phone"
+            type="tel"
+            class="form-control"
+            [value]="phone()"
+            readonly
+          >
+        } @else {
+          <div class="account-info-empty">
+            <i class="bi bi-info-circle me-2"></i>
+            Aucun numéro de téléphone associé à votre adresse par défaut.
+          </div>
+        }
+
+        <small class="text-muted">
+          Pour modifier votre numéro, rendez-vous dans Mes adresses.
+        </small>
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-account"
+        [disabled]="updating()"
+      >
+        @if (updating()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          Enregistrement...
+        } @else {
+          Enregistrer les modifications
+        }
+      </button>
+
+    </form>
+  }
+
+</div>

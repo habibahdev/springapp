@@ -1,10 +1,13 @@
 package com.habibah.springapp.service;
 
 import com.habibah.springapp.dto.profile.PasswordChangeRequest;
+import com.habibah.springapp.dto.profile.ProfileResponse;
+import com.habibah.springapp.entity.Address;
 import com.habibah.springapp.entity.User;
 import com.habibah.springapp.entity.enums.Role;
 import com.habibah.springapp.exception.BusinessException;
 import com.habibah.springapp.exception.NotFoundException;
+import com.habibah.springapp.repository.AddressRepository;
 import com.habibah.springapp.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +37,9 @@ class ProfileServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private AddressRepository addressRepository;
+
     @InjectMocks
     private ProfileService profileService;
 
@@ -48,6 +54,57 @@ class ProfileServiceTest {
                 .password(ENCODED_PASSWORD)
                 .role(Role.USER)
                 .build();
+    }
+
+    @Test
+    void shouldGetUserProfileWithDefaultAddressPhone() {
+        User user = User.builder()
+                .id(1L)
+                .fullName("Habibah Ouattara")
+                .email("habibah@example.com")
+                .password("encodedPassword")
+                .role(Role.USER)
+                .build();
+
+        Address address = Address.builder()
+                .phone("0612345678")
+                .defaultAddress(true)
+                .build();
+
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(Optional.of(user));
+
+        when(addressRepository.findByUserEmailAndDefaultAddressTrue(user.getEmail()))
+                .thenReturn(Optional.of(address));
+
+        ProfileResponse response = profileService.getProfile(user.getEmail());
+
+        assertEquals("0612345678", response.phone());
+        assertNull(response.phone());
+
+        verify(addressRepository)
+                .findByUserEmailAndDefaultAddressTrue(user.getEmail());
+    }
+
+    @Test
+    void shouldGetUserProfileWithoutDefaultAddressPhone() {
+        User user = User.builder()
+                .id(1L)
+                .fullName("Habibah Ouattara")
+                .email("habibah@example.com")
+                .password("encodedPassword")
+                .role(Role.USER)
+                .build();
+
+        when(userRepository.findByEmail(user.getEmail()))
+                .thenReturn(Optional.of(user));
+
+        when(addressRepository.findByUserEmailAndDefaultAddressTrue(user.getEmail()))
+                .thenReturn(Optional.empty());
+
+        ProfileResponse response = profileService.getProfile(user.getEmail());
+
+        assertNull(response.phone());
     }
 
     @Test
