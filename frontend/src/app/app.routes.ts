@@ -91,17 +91,17 @@ export const routes: Routes = [
       {
         path: 'purchases',
         title: 'Mes commandes',
-        loadComponent: () => import('./components/profile/purchases/purchases.component').then(m => m.PurchasesComponent)
+        loadComponent: () => import('./components/profile/purchases/purchases.component').then((m) => m.PurchasesComponent)
       },
       {
         path: 'password',
         title: 'Changer mon mot de passe',
-        loadComponent: () => import('./components/profile/password/password.component').then(m => m.PasswordComponent)
+        loadComponent: () => import('./components/profile/password/password.component').then((m) => m.PasswordComponent)
       },
       {
         path: 'addresses',
         title: 'Mes adresses',
-        loadComponent: () => import('./components/profile/addresses/addresses.component').then(m => m.AddressesComponent)
+        loadComponent: () => import('./components/profile/addresses/addresses.component').then((m) => m.AddressesComponent)
       },
     ]
   },
